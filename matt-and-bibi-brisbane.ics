@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Matt and Bibi//Brisbane Wedding Celebration//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:brisbane-celebration-20270108@oz.mattandbibi.com
+DTSTAMP:20261206T000000Z
+DTSTART:20270108T090000Z
+SUMMARY:Matt & Bibi's Brisbane wedding celebration
+LOCATION:The Secret Garden at Canvas Club\, 16B Logan Rd\, Woolloongabba
+  QLD 4102\, Australia
+END:VEVENT
+END:VCALENDAR

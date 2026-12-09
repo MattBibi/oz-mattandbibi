@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f4eb">
+  <title>Matt &amp; Bibi | Brisbane Wedding Celebration</title>
+  <meta name="description" content="Join Matt and Bibi for a wedding celebration at the Secret Garden at Canvas Club, Brisbane, on Friday 8 January 2027 at 7 pm.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Matt &amp; Bibi | Brisbane Wedding Celebration">
+  <meta property="og:description" content="Friday 8 January 2027 at 7 pm · The Secret Garden, Canvas Club · Brisbane">
+  <link rel="icon" href="./monogram.png" type="image/png">
+  <link rel="preload" href="./instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./rsvp.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Matt and Bibi, home">
+      <span class="monogram" aria-hidden="true">M<span>&amp;</span>B</span>
+      <span>Matt &amp; Bibi</span>
+    </a>
+    <a class="header-link" href="#details">Event details</a>
+  </header>
+
+  <main>
+    <section class="invitation" aria-labelledby="invitation-title">
+      <div class="invitation-copy">
+        <p class="label invitation-label">A wedding celebration</p>
+        <h1 id="invitation-title">Let’s <em>celebrate.</em></h1>
+        <p class="introduction">We just got married, and we’d love to celebrate with you in Brisbane.</p>
+        <dl class="at-a-glance">
+          <div>
+            <dt>When</dt>
+            <dd><time datetime="2027-01-08T19:00:00+10:00">Friday 8 January 2027<span>7 pm, Brisbane time</span></time></dd>
+          </div>
+          <div>
+            <dt>Where</dt>
+            <dd>The Secret Garden<span>Canvas Club, Woolloongabba</span></dd>
+          </div>
+        </dl>
+        <div class="actions invitation-actions">
+          <a class="button button-primary" href="#rsvp">RSVP</a>
+        </div>
+      </div>
+      <div class="invitation-image">
+        <picture>
+          <source media="(max-width: 740px)" srcset="./secret-garden-toast-small.webp">
+          <img src="./secret-garden-toast.webp" width="960" height="1200" alt="" fetchpriority="high">
+        </picture>
+      </div>
+    </section>
+
+    <section class="details" id="details" aria-labelledby="details-title">
+      <div class="details-inner">
+        <div class="details-intro">
+          <p class="label">Brisbane, Australia</p>
+          <h2 id="details-title">Meet us in the <em>Secret Garden.</em></h2>
+          <p>We’ll have a wedding ceremony in Brazil in 2028. We know it’s a long way for many of you to travel, and we’d love to raise a glass with you in Australia.</p>
+        </div>
+        <div class="venue">
+          <p class="label">The details</p>
+          <p class="venue-name">The Secret Garden at Canvas Club</p>
+          <address>16B Logan Rd<br>Woolloongabba QLD 4102, Australia</address>
+          <p class="venue-time"><time datetime="2027-01-08T19:00:00+10:00">Friday 8 January 2027 at 7 pm</time></p>
+          <div class="actions">
+            <a class="button button-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=Canvas+Club%2C+16B+Logan+Rd%2C+Woolloongabba+QLD+4102%2C+Australia">Get directions</a>
+            <a class="button button-secondary" href="./matt-and-bibi-brisbane.ics" download>Add to calendar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
+      <div class="rsvp-inner">
+        <div class="rsvp-intro">
+          <h2 id="rsvp-title">Can you <em>make it?</em></h2>
+          <p>Please let us know whether you can join us in Brisbane on Friday 8 January.</p>
+        </div>
+        <div>
+          <form id="rsvp-form" action="https://formsubmit.co/souzabibiana@hotmail.com" method="post">
+            <input type="hidden" name="_cc" value="matt@mattcarolan.net">
+            <input type="hidden" name="_subject" value="Matt &amp; Bibi | Brisbane celebration RSVP">
+            <input type="hidden" name="_template" value="table">
+            <div hidden><input name="_honey" tabindex="-1" autocomplete="off"></div>
+            <div class="rsvp-fields">
+              <div class="rsvp-field">
+                <label for="guest-name">Your name</label>
+                <input id="guest-name" name="Name" autocomplete="name" maxlength="120" required>
+              </div>
+              <div class="rsvp-field">
+                <label for="guest-email">Email address</label>
+                <input id="guest-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+              <fieldset class="rsvp-field rsvp-wide">
+                <legend>Will you be joining us?</legend>
+                <div class="attendance-options">
+                  <label><input type="radio" name="Attendance" value="Yes" required> Yes, I’ll be there</label>
+                  <label><input type="radio" name="Attendance" value="No" required> No, I can’t make it</label>
+                </div>
+              </fieldset>
+              <div class="rsvp-field rsvp-wide" id="guest-count-field">
+                <label for="guest-count">Number attending from your invitation, including you</label>
+                <input id="guest-count" name="Number attending" type="number" min="1" step="1" inputmode="numeric">
+              </div>
+              <div class="rsvp-field rsvp-wide">
+                <label for="rsvp-note">A note for us <span class="field-optional">(optional)</span></label>
+                <textarea id="rsvp-note" name="Note" rows="3" maxlength="1000"></textarea>
+              </div>
+            </div>
+            <p class="rsvp-help">FormSubmit emails your response to Matt and Bibi.</p>
+            <div class="actions rsvp-actions">
+              <button class="button button-primary" type="submit">Send RSVP</button>
+              <a id="rsvp-email-link" href="mailto:souzabibiana@hotmail.com,matt@mattcarolan.net?subject=Matt%20%26%20Bibi%20%7C%20Brisbane%20celebration%20RSVP">RSVP by email instead</a>
+            </div>
+            <p id="rsvp-status" class="rsvp-status" role="status"></p>
+          </form>
+          <div id="rsvp-thanks" class="rsvp-thanks" tabindex="-1" hidden>
+            <h3>Thanks for letting us know.</h3>
+            <p>Your Brisbane RSVP has been submitted.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>With love, <span>Matt &amp; Bibi</span></p>
+  </footer>
+</body>
+</html>
