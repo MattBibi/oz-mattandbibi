@@ -7,7 +7,13 @@ const thanks = document.querySelector('#rsvp-thanks');
 const emailLink = document.querySelector('#rsvp-email-link');
 const submitButton = form.querySelector('button[type="submit"]');
 const destination = new URL(form.action);
-const endpoint = new URL('/ajax' + destination.pathname, destination.origin);
+const sesEndpoint = form.dataset.rsvpApi;
+const endpoint = sesEndpoint || new URL('/ajax' + destination.pathname, destination.origin);
+
+if (sesEndpoint) {
+  guestCount.max = '100';
+  form.querySelector('.rsvp-help').textContent = 'Your reply will be emailed to Matt and Bibi.';
+}
 
 function updateGuestCount() {
   const attending = attendance.value === 'Yes';
@@ -54,14 +60,24 @@ form.addEventListener('submit', async (event) => {
   const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: new URLSearchParams(answers),
-      signal: controller.signal,
-    });
+    const headers = { Accept: 'application/json' };
+    let body;
+    if (sesEndpoint) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify({
+        Name: answers.Name,
+        email: answers.email,
+        Attendance: answers.Attendance,
+        'Number attending': answers['Number attending'],
+        Note: answers.Note,
+        _honey: answers._honey,
+      });
+    } else {
+      body = new URLSearchParams(answers);
+    }
+    const response = await fetch(endpoint, { method: 'POST', headers, body, signal: controller.signal });
     const result = await response.json();
-    if (/activat|confirm (your|the) (form|email)|check your email|verify your email/i.test(result?.message || '')) {
+    if (!sesEndpoint && /activat|confirm (your|the) (form|email)|check your email|verify your email/i.test(result?.message || '')) {
       status.textContent = 'Online RSVPs are awaiting activation. If you’d like to confirm your reply now, choose “RSVP by email instead.”';
       return;
     }
