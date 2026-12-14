@@ -1,0 +1,177 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Brisbane wedding RSVP API and its dedicated SES sending identity",
+  "Parameters": {
+    "HostedZoneId": {
+      "Type": "AWS::Route53::HostedZone::Id",
+      "Description": "Public Route 53 hosted zone for mattandbibi.com"
+    },
+    "RecipientEmails": {
+      "Type": "CommaDelimitedList",
+      "Description": "The hosts' fixed RSVP recipient addresses"
+    }
+  },
+  "Resources": {
+    "RsvpSender": {
+      "Type": "AWS::SES::EmailIdentity",
+      "Properties": {
+        "EmailIdentity": "oz.mattandbibi.com",
+        "Tags": [{ "Key": "Project", "Value": "oz.mattandbibi.com" }]
+      }
+    },
+    "RsvpSenderDkim": {
+      "Type": "AWS::Route53::RecordSetGroup",
+      "Properties": {
+        "HostedZoneId": { "Ref": "HostedZoneId" },
+        "RecordSets": [
+          {
+            "Name": { "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenName1"] },
+            "Type": "CNAME",
+            "TTL": "300",
+            "ResourceRecords": [{ "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenValue1"] }]
+          },
+          {
+            "Name": { "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenName2"] },
+            "Type": "CNAME",
+            "TTL": "300",
+            "ResourceRecords": [{ "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenValue2"] }]
+          },
+          {
+            "Name": { "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenName3"] },
+            "Type": "CNAME",
+            "TTL": "300",
+            "ResourceRecords": [{ "Fn::GetAtt": ["RsvpSender", "DkimDNSTokenValue3"] }]
+          }
+        ]
+      }
+    },
+    "RsvpLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": { "Fn::Sub": "/aws/lambda/${AWS::StackName}-handler" },
+        "RetentionInDays": 14,
+        "Tags": [{ "Key": "Project", "Value": "oz.mattandbibi.com" }]
+      }
+    },
+    "RsvpExecutionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "SendBrisbaneRsvps",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                "Resource": { "Fn::GetAtt": ["RsvpLogGroup", "Arn"] }
+              },
+              {
+                "Effect": "Allow",
+                "Action": "ses:SendEmail",
+                "Resource": { "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${RsvpSender}" },
+                "Condition": {
+                  "StringEquals": { "ses:FromAddress": "rsvp@oz.mattandbibi.com" },
+                  "ForAllValues:StringEquals": { "ses:Recipients": { "Ref": "RecipientEmails" } }
+                }
+              }
+            ]
+          }
+        }],
+        "Tags": [{ "Key": "Project", "Value": "oz.mattandbibi.com" }]
+      }
+    },
+    "RsvpFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": { "Fn::Sub": "${AWS::StackName}-handler" },
+        "Runtime": "nodejs22.x",
+        "Handler": "index.handler",
+        "Code": { "ZipFile": "__HANDLER_SOURCE__" },
+        "Role": { "Fn::GetAtt": ["RsvpExecutionRole", "Arn"] },
+        "Timeout": 12,
+        "MemorySize": 128,
+        "LoggingConfig": { "LogGroup": { "Ref": "RsvpLogGroup" } },
+        "Environment": {
+          "Variables": {
+            "SES_FROM": "rsvp@oz.mattandbibi.com",
+            "RSVP_RECIPIENTS": { "Fn::Join": [",", { "Ref": "RecipientEmails" }] },
+            "RSVP_ORIGIN": "https://oz.mattandbibi.com"
+          }
+        },
+        "Tags": [{ "Key": "Project", "Value": "oz.mattandbibi.com" }]
+      }
+    },
+    "RsvpApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "oz.mattandbibi.com RSVP",
+        "ProtocolType": "HTTP",
+        "CorsConfiguration": {
+          "AllowOrigins": ["https://oz.mattandbibi.com"],
+          "AllowMethods": ["POST"],
+          "AllowHeaders": ["content-type"],
+          "MaxAge": 600
+        },
+        "Tags": { "Project": "oz.mattandbibi.com" }
+      }
+    },
+    "RsvpIntegration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": { "Ref": "RsvpApi" },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationMethod": "POST",
+        "IntegrationUri": { "Fn::GetAtt": ["RsvpFunction", "Arn"] },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 15000
+      }
+    },
+    "RsvpRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": { "Ref": "RsvpApi" },
+        "RouteKey": "POST /rsvp",
+        "Target": { "Fn::Sub": "integrations/${RsvpIntegration}" }
+      }
+    },
+    "RsvpStage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "DependsOn": "RsvpRoute",
+      "Properties": {
+        "ApiId": { "Ref": "RsvpApi" },
+        "StageName": "$default",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": { "ThrottlingRateLimit": 1, "ThrottlingBurstLimit": 4 },
+        "Tags": { "Project": "oz.mattandbibi.com" }
+      }
+    },
+    "RsvpInvocationPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": { "Ref": "RsvpFunction" },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${RsvpApi}/$default/POST/rsvp" }
+      }
+    }
+  },
+  "Outputs": {
+    "RsvpApiUrl": {
+      "Description": "HTTPS endpoint for the GitHub Pages RSVP form",
+      "Value": { "Fn::Sub": "${RsvpApi.ApiEndpoint}/rsvp" }
+    },
+    "SesIdentity": {
+      "Description": "Dedicated tagged SES identity for the Brisbane invitation",
+      "Value": { "Ref": "RsvpSender" }
+    }
+  }
+}
