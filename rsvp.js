@@ -51,28 +51,30 @@ form.addEventListener('submit', async (event) => {
   submitButton.disabled = true;
   submitButton.textContent = 'Sending…';
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(answers),
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams(answers),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error('Form service returned ' + response.status);
     const result = await response.json();
-    if (result.success !== true && result.success !== 'true') {
-      throw new Error('Form service did not acknowledge the RSVP');
+    if (/activat|confirm (your|the) (form|email)|check your email|verify your email/i.test(result?.message || '')) {
+      status.textContent = 'Online RSVPs are awaiting activation. If you’d like to confirm your reply now, choose “RSVP by email instead.”';
+      return;
     }
-    if (/activat|confirm your email|check your email|verif/i.test(result.message || '')) {
-      throw new Error('Form service requires activation');
+    if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
+      throw new Error('Form service did not acknowledge the RSVP');
     }
     form.hidden = true;
     thanks.hidden = false;
     thanks.focus();
-  } catch {
-    status.textContent = 'We couldn’t confirm your RSVP. You can try again or choose RSVP by email instead.';
+  } catch (error) {
+    status.textContent = error.name === 'AbortError'
+      ? 'The RSVP service didn’t respond in time. Choose “RSVP by email instead” to send your reply.'
+      : 'The online RSVP service couldn’t confirm your reply. Choose “RSVP by email instead” to send your reply.';
   } finally {
     clearTimeout(timeout);
     submitButton.disabled = false;
