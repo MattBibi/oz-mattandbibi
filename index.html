@@ -14,7 +14,7 @@
   <link rel="preload" href="./instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./rsvp.js?v=3" defer></script>
+  <script src="./rsvp.js?v=4" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -79,11 +79,7 @@
           <p>Please let us know whether you can join us in Brisbane on Friday 8 January.</p>
         </div>
         <div>
-          <form id="rsvp-form" data-rsvp-api="" action="https://formsubmit.co/souzabibiana@hotmail.com" method="post">
-            <input type="hidden" name="_cc" value="matt@mattcarolan.net">
-            <input type="hidden" name="_subject" value="Matt &amp; Bibi | Brisbane celebration RSVP">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_url" value="https://oz.mattandbibi.com/">
+          <form id="rsvp-form" data-rsvp-api="https://cx67jij81i.execute-api.ca-central-1.amazonaws.com/rsvp" method="post">
             <div hidden><input name="_honey" tabindex="-1" autocomplete="off"></div>
             <div class="rsvp-fields">
               <div class="rsvp-field">
@@ -103,16 +99,17 @@
               </fieldset>
               <div class="rsvp-field rsvp-wide" id="guest-count-field">
                 <label for="guest-count">Number attending from your invitation, including you</label>
-                <input id="guest-count" name="Number attending" type="number" min="1" step="1" inputmode="numeric">
+                <input id="guest-count" name="Number attending" type="number" min="1" max="100" step="1" inputmode="numeric">
               </div>
               <div class="rsvp-field rsvp-wide">
                 <label for="rsvp-note">A note for us <span class="field-optional">(optional)</span></label>
                 <textarea id="rsvp-note" name="Note" rows="3" maxlength="1000"></textarea>
               </div>
             </div>
-            <p class="rsvp-help">FormSubmit emails your response to Matt and Bibi.</p>
+            <p class="rsvp-help">Your reply will be emailed to Matt and Bibi.</p>
+            <noscript><p class="rsvp-help">Use “RSVP by email instead” if JavaScript is unavailable.</p></noscript>
             <div class="actions rsvp-actions">
-              <button class="button button-primary" type="submit">Send RSVP</button>
+              <button class="button button-primary" type="submit" disabled>Send RSVP</button>
               <a id="rsvp-email-link" href="mailto:souzabibiana@hotmail.com,matt@mattcarolan.net?subject=Matt%20%26%20Bibi%20%7C%20Brisbane%20celebration%20RSVP">RSVP by email instead</a>
             </div>
             <p id="rsvp-status" class="rsvp-status" role="status"></p>

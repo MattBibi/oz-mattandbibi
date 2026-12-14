@@ -6,14 +6,8 @@ const status = document.querySelector('#rsvp-status');
 const thanks = document.querySelector('#rsvp-thanks');
 const emailLink = document.querySelector('#rsvp-email-link');
 const submitButton = form.querySelector('button[type="submit"]');
-const destination = new URL(form.action);
-const sesEndpoint = form.dataset.rsvpApi;
-const endpoint = sesEndpoint || new URL('/ajax' + destination.pathname, destination.origin);
-
-if (sesEndpoint) {
-  guestCount.max = '100';
-  form.querySelector('.rsvp-help').textContent = 'Your reply will be emailed to Matt and Bibi.';
-}
+const endpoint = form.dataset.rsvpApi;
+const emailDraftLink = emailLink.getAttribute('href');
 
 function updateGuestCount() {
   const attending = attendance.value === 'Yes';
@@ -41,10 +35,7 @@ emailLink.addEventListener('click', () => {
     'Number attending: ' + (answers['Number attending'] || ''),
     'Note: ' + (answers.Note || ''),
   ];
-  const recipients = destination.pathname.slice(1) + ',' + answers._cc;
-  emailLink.href = 'mailto:' + recipients
-    + '?subject=' + encodeURIComponent(answers._subject)
-    + '&body=' + encodeURIComponent(fields.join('\r\n'));
+  emailLink.href = `${emailDraftLink}&body=${encodeURIComponent(fields.join('\r\n'))}`;
 });
 
 form.addEventListener('submit', async (event) => {
@@ -60,28 +51,14 @@ form.addEventListener('submit', async (event) => {
   const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
-    const headers = { Accept: 'application/json' };
-    let body;
-    if (sesEndpoint) {
-      headers['Content-Type'] = 'application/json';
-      body = JSON.stringify({
-        Name: answers.Name,
-        email: answers.email,
-        Attendance: answers.Attendance,
-        'Number attending': answers['Number attending'],
-        Note: answers.Note,
-        _honey: answers._honey,
-      });
-    } else {
-      body = new URLSearchParams(answers);
-    }
-    const response = await fetch(endpoint, { method: 'POST', headers, body, signal: controller.signal });
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(answers),
+      signal: controller.signal,
+    });
     const result = await response.json();
-    if (!sesEndpoint && /activat|confirm (your|the) (form|email)|check your email|verify your email/i.test(result?.message || '')) {
-      status.textContent = 'Online RSVPs are awaiting activation. If you’d like to confirm your reply now, choose “RSVP by email instead.”';
-      return;
-    }
-    if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
+    if (!response.ok || result?.success !== true) {
       throw new Error('Form service did not acknowledge the RSVP');
     }
     form.hidden = true;
@@ -97,3 +74,5 @@ form.addEventListener('submit', async (event) => {
     submitButton.textContent = 'Send RSVP';
   }
 });
+
+submitButton.disabled = !endpoint;
